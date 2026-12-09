@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Kauã Ribeiro - Portfólio</title>
+    <script>
+        (function () {
+            const supported = ['pt', 'en', 'de', 'fr', 'es'];
+            const segments = window.location.pathname.split('/').filter(Boolean);
+            const last = segments[segments.length - 1];
+
+            if (last && supported.includes(last)) {
+                try {
+                    sessionStorage.setItem('portfolio-redirect-lang', last);
+                } catch (e) {}
+                segments.pop();
+                const targetPath = segments.length ? '/' + segments.join('/') + '/' : '/';
+                window.location.replace(targetPath + (window.location.hash || ''));
+                return;
+            }
+
+            const fallbackPath = segments.length > 1 ? '/' + segments[0] + '/' : '/';
+            window.location.replace(fallbackPath);
+        })();
+    </script>
+</head>
+<body></body>
+</html>

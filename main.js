@@ -5,6 +5,248 @@ const navMenu = document.querySelector('.nav-menu');
 const navLinks = document.querySelectorAll('.nav-link');
 const backToTopBtn = document.getElementById('backToTop');
 const contactForm = document.getElementById('contactForm');
+const themeToggleBtn = document.getElementById('themeToggle');
+const langSwitcher = document.getElementById('langSwitcher');
+const langToggleBtn = document.getElementById('langToggleBtn');
+const langCurrentFlag = document.getElementById('langCurrentFlag');
+const langCurrentCode = document.getElementById('langCurrentCode');
+const langOptions = document.querySelectorAll('.lang-option');
+
+// ==================== i18n & Language Routing ====================
+const SUPPORTED_LANGUAGES = ['pt', 'en', 'de', 'fr', 'es'];
+const DEFAULT_LANGUAGE = 'pt';
+let currentLanguage = DEFAULT_LANGUAGE;
+
+function getTranslations(lang) {
+    const all = window.PORTFOLIO_TRANSLATIONS || {};
+    return all[lang] || all[DEFAULT_LANGUAGE] || null;
+}
+
+function getNestedValue(obj, path) {
+    return path.split('.').reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : undefined), obj);
+}
+
+function getBasePath() {
+    if (window.location.protocol === 'file:') {
+        return '';
+    }
+
+    let pathname = window.location.pathname;
+    if (pathname.endsWith('/index.html')) {
+        pathname = pathname.slice(0, -'/index.html'.length);
+    }
+
+    pathname = pathname.replace(/\/+$/, '');
+    const segments = pathname.split('/').filter(Boolean);
+    const last = segments[segments.length - 1];
+
+    if (last && SUPPORTED_LANGUAGES.includes(last)) {
+        segments.pop();
+    }
+
+    return segments.length ? `/${segments.join('/')}` : '';
+}
+
+const BASE_PATH = getBasePath();
+
+function detectLanguageFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const queryLang = params.get('lang');
+    if (queryLang && SUPPORTED_LANGUAGES.includes(queryLang)) {
+        return queryLang;
+    }
+
+    const segments = window.location.pathname.split('/').filter(Boolean);
+    const last = segments[segments.length - 1];
+    if (last && SUPPORTED_LANGUAGES.includes(last)) {
+        return last;
+    }
+
+    const preDetected = document.documentElement.getAttribute('data-lang');
+    if (preDetected && SUPPORTED_LANGUAGES.includes(preDetected)) {
+        return preDetected;
+    }
+
+    return DEFAULT_LANGUAGE;
+}
+
+function updateLanguageUrl(lang, replace = false) {
+    if (window.location.protocol === 'file:') {
+        return;
+    }
+
+    const targetUrl = `${BASE_PATH}/${lang}${window.location.hash}`;
+    try {
+        if (replace) {
+            window.history.replaceState({ lang }, '', targetUrl);
+        } else {
+            window.history.pushState({ lang }, '', targetUrl);
+        }
+    } catch (e) {
+        // Ignora caso history API esteja bloqueada no contexto atual
+    }
+}
+
+function updateThemeButtonLabels() {
+    if (!themeToggleBtn) {
+        return;
+    }
+
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const dict = getTranslations(currentLanguage);
+    const toDarkLabel = (dict && dict.theme && dict.theme.toDark) || 'Ativar modo escuro';
+    const toLightLabel = (dict && dict.theme && dict.theme.toLight) || 'Ativar modo claro';
+    const nextActionLabel = isLight ? toDarkLabel : toLightLabel;
+
+    themeToggleBtn.setAttribute('aria-label', nextActionLabel);
+    themeToggleBtn.setAttribute('title', nextActionLabel);
+    themeToggleBtn.setAttribute('aria-pressed', String(isLight));
+}
+
+function syncLanguageSelectorUI(lang) {
+    if (langCurrentCode) {
+        langCurrentCode.textContent = lang.toUpperCase();
+    }
+
+    langOptions.forEach(option => {
+        const isSelected = option.getAttribute('data-lang') === lang;
+        option.classList.toggle('active', isSelected);
+        option.setAttribute('aria-selected', String(isSelected));
+
+        if (isSelected && langCurrentFlag) {
+            const flagSvg = option.querySelector('.flag-svg');
+            if (flagSvg) {
+                langCurrentFlag.replaceChildren(flagSvg.cloneNode(true));
+            }
+        }
+    });
+}
+
+function applyLanguage(lang, { historyMode = 'none' } = {}) {
+    const normalizedLang = SUPPORTED_LANGUAGES.includes(lang) ? lang : DEFAULT_LANGUAGE;
+    const dict = getTranslations(normalizedLang);
+    if (!dict) {
+        return;
+    }
+
+    currentLanguage = normalizedLang;
+    document.documentElement.setAttribute('data-lang', normalizedLang);
+    document.documentElement.lang = dict.htmlLang || normalizedLang;
+
+    if (dict.meta && dict.meta.title) {
+        document.title = dict.meta.title;
+    }
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const value = getNestedValue(dict, el.getAttribute('data-i18n'));
+        if (typeof value === 'string') {
+            el.textContent = value;
+        }
+    });
+
+    document.querySelectorAll('[data-i18n-alt]').forEach(el => {
+        const value = getNestedValue(dict, el.getAttribute('data-i18n-alt'));
+        if (typeof value === 'string') {
+            el.setAttribute('alt', value);
+        }
+    });
+
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+        const value = getNestedValue(dict, el.getAttribute('data-i18n-aria'));
+        if (typeof value === 'string') {
+            el.setAttribute('aria-label', value);
+        }
+    });
+
+    syncLanguageSelectorUI(normalizedLang);
+    updateThemeButtonLabels();
+
+    if (dict.hero && Array.isArray(dict.hero.typingRoles) && typeof resetTypingEffect === 'function') {
+        resetTypingEffect(dict.hero.typingRoles);
+    }
+
+    if (historyMode === 'push') {
+        updateLanguageUrl(normalizedLang, false);
+    } else if (historyMode === 'replace') {
+        updateLanguageUrl(normalizedLang, true);
+    }
+}
+
+function closeLangDropdown() {
+    if (langSwitcher && langToggleBtn) {
+        langSwitcher.classList.remove('open');
+        langToggleBtn.setAttribute('aria-expanded', 'false');
+    }
+}
+
+if (langSwitcher && langToggleBtn) {
+    langToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = langSwitcher.classList.toggle('open');
+        langToggleBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    langOptions.forEach(option => {
+        option.addEventListener('click', () => {
+            const selectedLang = option.getAttribute('data-lang');
+            closeLangDropdown();
+            if (selectedLang && selectedLang !== currentLanguage) {
+                applyLanguage(selectedLang, { historyMode: 'push' });
+            }
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!langSwitcher.contains(e.target)) {
+            closeLangDropdown();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeLangDropdown();
+        }
+    });
+}
+
+window.addEventListener('popstate', () => {
+    const langFromUrl = detectLanguageFromUrl();
+    applyLanguage(langFromUrl, { historyMode: 'none' });
+});
+
+// ==================== Theme Toggle (Dark / Light) ====================
+const THEME_STORAGE_KEY = 'portfolio-theme';
+
+function applyTheme(theme) {
+    const normalizedTheme = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', normalizedTheme);
+    updateThemeButtonLabels();
+}
+
+function getSavedTheme() {
+    try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        return saved === 'light' || saved === 'dark' ? saved : 'dark';
+    } catch (e) {
+        return 'dark';
+    }
+}
+
+if (themeToggleBtn) {
+    applyTheme(getSavedTheme());
+
+    themeToggleBtn.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+        applyTheme(nextTheme);
+
+        try {
+            localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+        } catch (e) {
+            // Ignora erro caso localStorage esteja indisponível
+        }
+    });
+}
 
 // ==================== Header Scroll Effect ====================
 let lastScroll = 0;
@@ -118,14 +360,19 @@ if (statsSection) {
 
 // ==================== Typing Effect ====================
 const typingText = document.querySelector('.typing-text');
-const texts = ['FullStack Developer', 'Técnico em Telecom', 'Freelancer'];
+let texts = ['FullStack Developer', 'Técnico em Telecom', 'Freelancer'];
 let textIndex = 0;
 let charIndex = 0;
 let isDeleting = false;
+let typingTimeoutId = null;
 
 function typeEffect() {
+    if (!typingText || !texts.length) {
+        return;
+    }
+
     const currentText = texts[textIndex];
-    
+
     if (isDeleting) {
         typingText.textContent = currentText.substring(0, charIndex - 1);
         charIndex--;
@@ -133,9 +380,9 @@ function typeEffect() {
         typingText.textContent = currentText.substring(0, charIndex + 1);
         charIndex++;
     }
-    
+
     let typeSpeed = isDeleting ? 50 : 100;
-    
+
     if (!isDeleting && charIndex === currentText.length) {
         typeSpeed = 2000; // Pause at end
         isDeleting = true;
@@ -144,13 +391,27 @@ function typeEffect() {
         textIndex = (textIndex + 1) % texts.length;
         typeSpeed = 500; // Pause before next word
     }
-    
-    setTimeout(typeEffect, typeSpeed);
+
+    typingTimeoutId = setTimeout(typeEffect, typeSpeed);
+}
+
+function resetTypingEffect(newRoles) {
+    if (!typingText || !Array.isArray(newRoles) || !newRoles.length) {
+        return;
+    }
+
+    clearTimeout(typingTimeoutId);
+    texts = newRoles;
+    textIndex = 0;
+    charIndex = 0;
+    isDeleting = false;
+    typingText.textContent = '';
+    typingTimeoutId = setTimeout(typeEffect, 250);
 }
 
 // Start typing effect
 if (typingText) {
-    setTimeout(typeEffect, 1000);
+    typingTimeoutId = setTimeout(typeEffect, 1000);
 }
 
 // ==================== Scroll Reveal Animation ====================
@@ -264,6 +525,8 @@ if (heroSection && heroBg) {
 
 // ==================== Initialize ====================
 document.addEventListener('DOMContentLoaded', () => {
+    const initialLang = detectLanguageFromUrl();
+    applyLanguage(initialLang, { historyMode: 'replace' });
     updateActiveLink();
     document.body.classList.add('loaded');
 });

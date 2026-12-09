@@ -4,6 +4,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kauã Ribeiro - Portfólio</title>
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('portfolio-theme');
+                if (savedTheme === 'light' || savedTheme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+
+            try {
+                const supported = ['pt', 'en', 'de', 'fr', 'es'];
+                let detectedLang = null;
+
+                const redirectLang = sessionStorage.getItem('portfolio-redirect-lang');
+                if (redirectLang && supported.includes(redirectLang)) {
+                    detectedLang = redirectLang;
+                    sessionStorage.removeItem('portfolio-redirect-lang');
+                }
+
+                if (!detectedLang) {
+                    const params = new URLSearchParams(window.location.search);
+                    const queryLang = params.get('lang');
+                    if (queryLang && supported.includes(queryLang)) {
+                        detectedLang = queryLang;
+                    }
+                }
+
+                if (!detectedLang) {
+                    const segments = window.location.pathname.split('/').filter(Boolean);
+                    const last = segments[segments.length - 1];
+                    if (last && supported.includes(last)) {
+                        detectedLang = last;
+                    }
+                }
+
+                const initialLang = detectedLang || 'pt';
+                document.documentElement.setAttribute('data-lang', initialLang);
+                document.documentElement.lang = initialLang === 'pt' ? 'pt-BR' : initialLang;
+            } catch (e) {
+                document.documentElement.setAttribute('data-lang', 'pt');
+            }
+        })();
+    </script>
     <link rel="stylesheet" href="./styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,18 +62,126 @@
         <div class="header-container">
             <a href="#home" class="logo"><span>Kauã Ribeiro</span></a>
             <nav class="nav-menu">
-                <a href="#home" class="nav-link active">Início</a>
-                <a href="#about" class="nav-link">Sobre</a>
-                <a href="#timeline" class="nav-link">Linha do Tempo</a>
-                <a href="#technologies" class="nav-link">Tecnologias</a>
-                <a href="#projects" class="nav-link">Projetos</a>
-                <a href="#skills" class="nav-link">Habilidades</a>
+                <a href="#home" class="nav-link active" data-i18n="nav.home">Início</a>
+                <a href="#about" class="nav-link" data-i18n="nav.about">Sobre</a>
+                <a href="#timeline" class="nav-link" data-i18n="nav.timeline">Linha do Tempo</a>
+                <a href="#technologies" class="nav-link" data-i18n="nav.technologies">Tecnologias</a>
+                <a href="#projects" class="nav-link" data-i18n="nav.projects">Projetos</a>
+                <a href="#skills" class="nav-link" data-i18n="nav.skills">Habilidades</a>
             </nav>
-            <button class="mobile-menu-btn" aria-label="Menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
+            <div class="header-actions">
+                <div class="lang-switcher" id="langSwitcher">
+                    <button id="langToggleBtn" class="lang-toggle-btn" type="button" aria-label="Selecionar idioma" data-i18n-aria="langSelector.ariaLabel" aria-expanded="false" aria-haspopup="listbox">
+                        <span class="lang-current-flag" id="langCurrentFlag">
+                            <svg class="flag-svg" viewBox="0 0 24 18" width="22" height="16" aria-hidden="true">
+                                <rect width="24" height="18" fill="#009c3b"/>
+                                <polygon points="12,2.2 21.5,9 12,15.8 2.5,9" fill="#ffdf00"/>
+                                <circle cx="12" cy="9" r="3.6" fill="#002776"/>
+                                <path d="M8.6 8.6a4.8 4.8 0 0 1 6.8 1.2" fill="none" stroke="#ffffff" stroke-width="0.9"/>
+                            </svg>
+                        </span>
+                        <span class="lang-current-code" id="langCurrentCode">PT</span>
+                        <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <ul class="lang-dropdown" id="langDropdown" role="listbox" aria-label="Selecionar idioma" data-i18n-aria="langSelector.ariaLabel">
+                        <li>
+                            <button type="button" class="lang-option active" data-lang="pt" role="option" aria-selected="true">
+                                <svg class="flag-svg" viewBox="0 0 24 18" width="22" height="16" aria-hidden="true">
+                                    <rect width="24" height="18" fill="#009c3b"/>
+                                    <polygon points="12,2.2 21.5,9 12,15.8 2.5,9" fill="#ffdf00"/>
+                                    <circle cx="12" cy="9" r="3.6" fill="#002776"/>
+                                    <path d="M8.6 8.6a4.8 4.8 0 0 1 6.8 1.2" fill="none" stroke="#ffffff" stroke-width="0.9"/>
+                                </svg>
+                                <span>Português</span>
+                                <span class="lang-tag">PT</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="lang-option" data-lang="en" role="option" aria-selected="false">
+                                <svg class="flag-svg" viewBox="0 0 24 18" width="22" height="16" aria-hidden="true">
+                                    <rect width="24" height="18" fill="#ffffff"/>
+                                    <g fill="#b22234">
+                                        <rect y="0" width="24" height="1.38"/>
+                                        <rect y="2.77" width="24" height="1.38"/>
+                                        <rect y="5.54" width="24" height="1.38"/>
+                                        <rect y="8.31" width="24" height="1.38"/>
+                                        <rect y="11.08" width="24" height="1.38"/>
+                                        <rect y="13.85" width="24" height="1.38"/>
+                                        <rect y="16.62" width="24" height="1.38"/>
+                                    </g>
+                                    <rect width="10.8" height="9.69" fill="#3c3b6e"/>
+                                    <g fill="#ffffff">
+                                        <circle cx="2" cy="1.8" r="0.55"/><circle cx="4.5" cy="1.8" r="0.55"/><circle cx="7" cy="1.8" r="0.55"/><circle cx="9.2" cy="1.8" r="0.55"/>
+                                        <circle cx="3.2" cy="3.6" r="0.55"/><circle cx="5.7" cy="3.6" r="0.55"/><circle cx="8.1" cy="3.6" r="0.55"/>
+                                        <circle cx="2" cy="5.4" r="0.55"/><circle cx="4.5" cy="5.4" r="0.55"/><circle cx="7" cy="5.4" r="0.55"/><circle cx="9.2" cy="5.4" r="0.55"/>
+                                        <circle cx="3.2" cy="7.2" r="0.55"/><circle cx="5.7" cy="7.2" r="0.55"/><circle cx="8.1" cy="7.2" r="0.55"/>
+                                    </g>
+                                </svg>
+                                <span>English</span>
+                                <span class="lang-tag">EN</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="lang-option" data-lang="de" role="option" aria-selected="false">
+                                <svg class="flag-svg" viewBox="0 0 24 18" width="22" height="16" aria-hidden="true">
+                                    <rect y="0" width="24" height="6" fill="#000000"/>
+                                    <rect y="6" width="24" height="6" fill="#dd0000"/>
+                                    <rect y="12" width="24" height="6" fill="#ffce00"/>
+                                </svg>
+                                <span>Deutsch</span>
+                                <span class="lang-tag">DE</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="lang-option" data-lang="fr" role="option" aria-selected="false">
+                                <svg class="flag-svg" viewBox="0 0 24 18" width="22" height="16" aria-hidden="true">
+                                    <rect x="0" width="8" height="18" fill="#002395"/>
+                                    <rect x="8" width="8" height="18" fill="#ffffff"/>
+                                    <rect x="16" width="8" height="18" fill="#ed2939"/>
+                                </svg>
+                                <span>Français</span>
+                                <span class="lang-tag">FR</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="lang-option" data-lang="es" role="option" aria-selected="false">
+                                <svg class="flag-svg" viewBox="0 0 24 18" width="22" height="16" aria-hidden="true">
+                                    <rect y="0" width="24" height="4.5" fill="#aa151b"/>
+                                    <rect y="4.5" width="24" height="9" fill="#f1bf00"/>
+                                    <rect y="13.5" width="24" height="4.5" fill="#aa151b"/>
+                                    <rect x="5.4" y="7.2" width="3.2" height="3.8" rx="0.8" fill="#aa151b"/>
+                                    <rect x="6.2" y="6" width="1.6" height="1" rx="0.3" fill="#c68b00"/>
+                                </svg>
+                                <span>Español</span>
+                                <span class="lang-tag">ES</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <button id="themeToggle" class="theme-toggle" type="button" aria-label="Ativar modo claro" title="Ativar modo claro" aria-pressed="false">
+                    <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button class="mobile-menu-btn" aria-label="Menu" data-i18n-aria="nav.menuAria">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -34,18 +189,18 @@
         <section id="home" class="hero">
             <div class="hero-bg"></div>
             <div class="hero-content">
-                <span class="hero-greeting">Olá, meu nome é</span>
+                <span class="hero-greeting" data-i18n="hero.greeting">Olá, meu nome é</span>
                 <h1 class="hero-title">Kauã Ribeiro</h1>
                 <h2 class="hero-subtitle">
                     <span class="typing-text">FullStack Developer</span>
                     <span class="cursor">|</span>
                 </h2>
-                <p class="hero-description">
+                <p class="hero-description" data-i18n="hero.description">
                     Desenvolvedor FullStack e Técnico em Telecomunicações, apaixonado por tecnologia e pela criação de soluções inovadoras.
                 </p>
                 <div class="hero-buttons">
-                    <a href="#projects" class="btn btn-primary">Meus Projetos</a>
-                    <a href="https://wa.me/5535998260834" target="_blank" class="btn btn-secondary">WhatsApp</a>
+                    <a href="#projects" class="btn btn-primary" data-i18n="hero.ctaProjects">Meus Projetos</a>
+                    <a href="https://wa.me/5535998260834" target="_blank" class="btn btn-secondary" data-i18n="hero.ctaWhatsapp">WhatsApp</a>
                 </div>
                 <div class="social-links">
                     <a href="https://github.com/Kauakim" target="_blank" aria-label="GitHub" class="social-link">
@@ -71,52 +226,52 @@
                 </div>
             </div>
             <div class="scroll-indicator">
-                <span>Scroll</span>
+                <span data-i18n="hero.scroll">Scroll</span>
                 <div class="scroll-arrow"></div>
             </div>
         </section>
 
         <section id="about" class="about">
             <div class="container">
-                <h2 class="section-title"><span>Sobre Mim</span></h2>
+                <h2 class="section-title"><span data-i18n="about.titleHighlight">Sobre Mim</span></h2>
                 <div class="about-content">
                     <div class="about-image">
                         <div class="image-wrapper">
-                            <img src="./assets/img/FotoDePerfil.jpg" alt="Kauã Ribeiro - Desenvolvedor FullStack" class="profile-photo">
+                            <img src="./assets/img/FotoDePerfil.jpg" alt="Kauã Ribeiro - Desenvolvedor FullStack" data-i18n-alt="about.photoAlt" class="profile-photo">
                         </div>
                         <div class="experience-badge">
-                            <span class="years">2+</span>
-                            <span class="text">Anos de<br>Experiência</span>
+                            <span class="years" data-i18n="about.experienceYears">2+</span>
+                            <span class="text"><span data-i18n="about.experienceLine1">Anos de</span><br><span data-i18n="about.experienceLine2">Experiência</span></span>
                         </div>
                     </div>
                     <div class="about-text">
-                        <h3>Desenvolvedor FullStack & Técnico em Telecomunicações</h3>
-                        <p>
+                        <h3 data-i18n="about.subtitle">Desenvolvedor FullStack & Técnico em Telecomunicações</h3>
+                        <p data-i18n="about.paragraph1">
                             Atuo como desenvolvedor de software back-end na DevSw e sou graduando em Engenharia de Software no INATEL, onde também atuo como monitor em algumas disciplinas. 
                             Minha jornada na programação começou há alguns anos e desde então é guiada pela aplicação prática do conhecimento em projetos reais, sempre buscando soluções eficientes, bem estruturadas e com impacto tecnológico.
                         </p>
-                        <p>
+                        <p data-i18n="about.paragraph2">
                             Hoje, concentro meus esforços no desenvolvimento de projetos que unem software, redes, sistemas embarcados e inteligência artificial, então sinta-se à vontade para entrar em contato caso queira trabalhar comigo ou trocar experiências.
                         </p>
                         <div class="about-info">
                             <div class="info-item">
-                                <span class="info-label">Nome:</span>
-                                <span class="info-value">Kauã de Oliveira Ribeiro</span>
+                                <span class="info-label" data-i18n="about.info.nameLabel">Nome:</span>
+                                <span class="info-value" data-i18n="about.info.nameValue">Kauã de Oliveira Ribeiro</span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Email:</span>
-                                <span class="info-value">kauasantarita@gmail.com</span>
+                                <span class="info-label" data-i18n="about.info.emailLabel">Email:</span>
+                                <span class="info-value" data-i18n="about.info.emailValue">kauasantarita@gmail.com</span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Localização:</span>
-                                <span class="info-value">Santa Rita do Sapucaí, MG, Brasil</span>
+                                <span class="info-label" data-i18n="about.info.locationLabel">Localização:</span>
+                                <span class="info-value" data-i18n="about.info.locationValue">Santa Rita do Sapucaí, MG, Brasil</span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Disponível:</span>
-                                <span class="info-value available">Freelances</span>
+                                <span class="info-label" data-i18n="about.info.availableLabel">Disponível:</span>
+                                <span class="info-value available" data-i18n="about.info.availableValue">Freelances</span>
                             </div>
                         </div>
-                        <a href="https://wa.me/5535998260834" target="_blank" class="btn btn-primary">Enviar WhatsApp</a>
+                        <a href="https://wa.me/5535998260834" target="_blank" class="btn btn-primary" data-i18n="about.ctaWhatsapp">Enviar WhatsApp</a>
                     </div>
                 </div>
             </div>
@@ -124,32 +279,32 @@
 
         <section id="timeline" class="timeline">
             <div class="container">
-                <h2 class="section-title"><span>Linha do Tempo</span></h2>
+                <h2 class="section-title"><span data-i18n="timeline.titleHighlight">Linha do Tempo</span></h2>
                 <div class="timeline-grid">
                     <div class="timeline-column">
                         <h3 class="timeline-title">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/>
                             </svg>
-                            Experiência
+                            <span data-i18n="timeline.experienceTitle">Experiência</span>
                         </h3>
                         <div class="timeline-items">
                             <div class="timeline-item">
                                 <div class="timeline-dot"></div>
                                 <div class="timeline-content">
-                                    <span class="timeline-date">2025 - Presente</span>
-                                    <h4>Monitor</h4>
-                                    <p>INATEL - Instituto Nacional de Telecomunicações</p>
-                                    <span class="timeline-description">Atuo como monitor no Instituto Nacional de Telecomunicações (INATEL) nas disciplinas de Algoritmos e Estruturas de Dados I e II, Matemática Aplicada à Engenharia e no Ambiente Virtual de Aprendizagem, tanto em atividades presenciais quanto remotas.</span>
+                                    <span class="timeline-date" data-i18n="timeline.experience.0.date">2025 - Presente</span>
+                                    <h4 data-i18n="timeline.experience.0.role">Monitor</h4>
+                                    <p data-i18n="timeline.experience.0.org">INATEL - Instituto Nacional de Telecomunicações</p>
+                                    <span class="timeline-description" data-i18n="timeline.experience.0.description">Atuo como monitor no Instituto Nacional de Telecomunicações (INATEL) nas disciplinas de Algoritmos e Estruturas de Dados I e II, Matemática Aplicada à Engenharia e no Ambiente Virtual de Aprendizagem, tanto em atividades presenciais quanto remotas.</span>
                                 </div>
                             </div>
                             <div class="timeline-item">
                                 <div class="timeline-dot"></div>
                                 <div class="timeline-content">
-                                    <span class="timeline-date">2024 - Presente</span>
-                                    <h4>Desenvolvedor Junior</h4>
-                                    <p>DevSw Tech Solutions Ltd</p>
-                                    <span class="timeline-description">Começando como estagiário e evoluindo para desenvolvedor júnior, atuo em sistemas em C, Flutter, Node.js e embarcados (STM32/ESP32). Trabalho com conceitos como TDD, SOLID, testes automatizados, documentação, criação de APIs HTTPS, RS232/RS485 e AWS em projetos reais.</span>
+                                    <span class="timeline-date" data-i18n="timeline.experience.1.date">2024 - Presente</span>
+                                    <h4 data-i18n="timeline.experience.1.role">Desenvolvedor Junior</h4>
+                                    <p data-i18n="timeline.experience.1.org">DevSw Tech Solutions Ltd</p>
+                                    <span class="timeline-description" data-i18n="timeline.experience.1.description">Começando como estagiário e evoluindo para desenvolvedor júnior, atuo em sistemas em C, Flutter, Node.js e embarcados (STM32/ESP32). Trabalho com conceitos como TDD, SOLID, testes automatizados, documentação, criação de APIs HTTPS, RS232/RS485 e AWS em projetos reais.</span>
                                 </div>
                             </div>
                         </div>
@@ -159,34 +314,34 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
                             </svg>
-                            Educação
+                            <span data-i18n="timeline.educationTitle">Educação</span>
                         </h3>
                         <div class="timeline-items">
                             <div class="timeline-item">
                                 <div class="timeline-dot"></div>
                                 <div class="timeline-content">
-                                    <span class="timeline-date">2025 - Presente</span>
-                                    <h4>Engenharia de Software</h4>
-                                    <p>INATEL - Instituto Nacional de Telecomunicações</p>
-                                    <span class="timeline-description">Graduação em Engenharia de Software, na qual estou focado em aprofundar meus conhecimentos acerca do universo STEAM enquanto participo ativamente de projetos acadêmicos, feiras de tecnologia e atividades extracurriculares.</span>
+                                    <span class="timeline-date" data-i18n="timeline.education.0.date">2025 - Presente</span>
+                                    <h4 data-i18n="timeline.education.0.title">Engenharia de Software</h4>
+                                    <p data-i18n="timeline.education.0.org">INATEL - Instituto Nacional de Telecomunicações</p>
+                                    <span class="timeline-description" data-i18n="timeline.education.0.description">Graduação em Engenharia de Software, na qual estou focado em aprofundar meus conhecimentos acerca do universo STEAM enquanto participo ativamente de projetos acadêmicos, feiras de tecnologia e atividades extracurriculares.</span>
                                 </div>
                             </div>
                             <div class="timeline-item">
                                 <div class="timeline-dot"></div>
                                 <div class="timeline-content">
-                                    <span class="timeline-date">2022 - 2024</span>
-                                    <h4>Técnico em Telecomunicações</h4>
-                                    <p>ETE-FMC</p>
-                                    <span class="timeline-description">Curso técnico de Eletrônica com ênfase em Telecomunicações na ETE FMC, na qual desenvolvi, na prática, minhas habilidades técnicas em eletrônica, eletricidade, eletrotécnica, análise de circuitos, programação e telecomunicações, trabalhando também minhas habilidades em liderança, trabalho em equipe e gestão de projetos na ProjETE, Hackathon, Grêmio estudantil, SINU e nas monitorias.</span>
+                                    <span class="timeline-date" data-i18n="timeline.education.1.date">2022 - 2024</span>
+                                    <h4 data-i18n="timeline.education.1.title">Técnico em Telecomunicações</h4>
+                                    <p data-i18n="timeline.education.1.org">ETE-FMC</p>
+                                    <span class="timeline-description" data-i18n="timeline.education.1.description">Curso técnico de Eletrônica com ênfase em Telecomunicações na ETE FMC, na qual desenvolvi, na prática, minhas habilidades técnicas em eletrônica, eletricidade, eletrotécnica, análise de circuitos, programação e telecomunicações, trabalhando também minhas habilidades em liderança, trabalho em equipe e gestão de projetos na ProjETE, Hackathon, Grêmio estudantil, SINU e nas monitorias.</span>
                                 </div>
                             </div>
                             <div class="timeline-item">
                                 <div class="timeline-dot"></div>
                                 <div class="timeline-content">
-                                    <span class="timeline-date">2023 - 2023</span>
-                                    <h4>Alfabetização Tecnológica</h4>
-                                    <p>Cas@Viva - INATEL</p>
-                                    <span class="timeline-description">Curso de alfabetização tecnológica no Cas@Viva - INATEL, onde consolidei minha base em lógica de programação, hardware, raciocínio lógico-matemático, produtividade digital, gestão de projetos, inteligência emocional e inglês técnico.</span>
+                                    <span class="timeline-date" data-i18n="timeline.education.2.date">2023 - 2023</span>
+                                    <h4 data-i18n="timeline.education.2.title">Alfabetização Tecnológica</h4>
+                                    <p data-i18n="timeline.education.2.org">Cas@Viva - INATEL</p>
+                                    <span class="timeline-description" data-i18n="timeline.education.2.description">Curso de alfabetização tecnológica no Cas@Viva - INATEL, onde consolidei minha base em lógica de programação, hardware, raciocínio lógico-matemático, produtividade digital, gestão de projetos, inteligência emocional e inglês técnico.</span>
                                 </div>
                             </div>
                         </div>
@@ -197,7 +352,7 @@
 
         <section id="technologies" class="technologies">
             <div class="container">
-                <h2 class="section-title">Minhas <span>tecnologias</span></h2>
+                <h2 class="section-title"><span class="title-prefix" data-i18n="technologies.titlePrefix">Minhas </span><span data-i18n="technologies.titleHighlight">tecnologias</span></h2>
                 <div class="tech-grid">
                     <div class="tech-item" data-tooltip="Python">
                         <svg viewBox="0 0 128 128" width="50" height="50">
@@ -256,16 +411,16 @@
 
         <section id="projects" class="projects">
             <div class="container">
-                <h2 class="section-title">Meus <span>Projetos</span></h2>
-                <p class="section-subtitle">Confira alguns dos projetos que desenvolvi</p>
+                <h2 class="section-title"><span class="title-prefix" data-i18n="projects.titlePrefix">Meus </span><span data-i18n="projects.titleHighlight">Projetos</span></h2>
+                <p class="section-subtitle" data-i18n="projects.subtitle">Confira alguns dos projetos que desenvolvi</p>
                 
                 <div class="projects-grid" id="projectsGrid">
                     <article class="project-card" data-group="1">
                         <div class="project-image">
-                            <img src="assets/img/ProjETE2k24.png" alt="Projeto Estação Genesis" class="project-img">
+                            <img src="assets/img/ProjETE2k24.png" alt="Projeto Estação Genesis" data-i18n-alt="projects.items.genesis.alt" class="project-img">
                             <div class="project-overlay">
                                 <div class="project-links">
-                                    <a href="https://github.com/Kauakim/ProjETE2k24-EstacaoGenesis" class="project-link" aria-label="Ver código">
+                                    <a href="https://github.com/Kauakim/ProjETE2k24-EstacaoGenesis" class="project-link" aria-label="Ver código" data-i18n-aria="projects.viewCodeAria">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                                             <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
                                         </svg>
@@ -274,8 +429,8 @@
                             </div>
                         </div>
                         <div class="project-info">
-                            <h3>Estação Genesis</h3>
-                            <p>Solução inovadora de monitoramento climático criada para a ProjETE 2K24, usando IA, gêmeos digitais, NovaGenesis e LoRa para previsões precisas, aplicável ao agronegócio, turismo, transporte e gestão pública sustentável.</p>
+                            <h3 data-i18n="projects.items.genesis.title">Estação Genesis</h3>
+                            <p data-i18n="projects.items.genesis.description">Solução inovadora de monitoramento climático criada para a ProjETE 2K24, usando IA, gêmeos digitais, NovaGenesis e LoRa para previsões precisas, aplicável ao agronegócio, turismo, transporte e gestão pública sustentável.</p>
                             <div class="project-tech">
                                 <span>NovaGenesis</span>
                                 <span>TensorFlow</span>
@@ -286,10 +441,10 @@
 
                     <article class="project-card" data-group="1">
                         <div class="project-image">
-                            <img src="assets/img/ProjETE2k23.png" alt="Projeto LEES" class="project-img">
+                            <img src="assets/img/ProjETE2k23.png" alt="Projeto LEES" data-i18n-alt="projects.items.lees.alt" class="project-img">
                             <div class="project-overlay">
                                 <div class="project-links">
-                                    <a href="https://github.com/Kauakim/ProjETE2k23-LEES" class="project-link" aria-label="Ver código">
+                                    <a href="https://github.com/Kauakim/ProjETE2k23-LEES" class="project-link" aria-label="Ver código" data-i18n-aria="projects.viewCodeAria">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                                             <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
                                         </svg>
@@ -298,8 +453,8 @@
                             </div>
                         </div>
                         <div class="project-info">
-                            <h3>LEES</h3>
-                            <p>Lixeira inteligente criada para a ProjETE 2K23 que usa redes neurais e sensores capacitivos para separar resíduos automaticamente, facilitar a reciclagem e reduzir impactos ambientais com sustentabilidade prática.</p>
+                            <h3 data-i18n="projects.items.lees.title">LEES</h3>
+                            <p data-i18n="projects.items.lees.description">Lixeira inteligente criada para a ProjETE 2K23 que usa redes neurais e sensores capacitivos para separar resíduos automaticamente, facilitar a reciclagem e reduzir impactos ambientais com sustentabilidade prática.</p>
                             <div class="project-tech">
                                 <span>TensorFlow</span>
                                 <span>Node.js</span>
@@ -310,10 +465,10 @@
 
                     <article class="project-card" data-group="1">
                         <div class="project-image">
-                            <img src="assets/img/FETIN2k25.jpg" alt="Projeto SIMTER" class="project-img">
+                            <img src="assets/img/FETIN2k25.jpg" alt="Projeto SIMTER" data-i18n-alt="projects.items.simter.alt" class="project-img">
                             <div class="project-overlay">
                                 <div class="project-links">
-                                    <a href="https://github.com/Kauakim/FETIN2k25" class="project-link" aria-label="Ver código">
+                                    <a href="https://github.com/Kauakim/FETIN2k25" class="project-link" aria-label="Ver código" data-i18n-aria="projects.viewCodeAria">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                                             <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
                                         </svg>
@@ -322,8 +477,8 @@
                             </div>
                         </div>
                         <div class="project-info">
-                            <h3>SIMTER</h3>
-                            <p>Sistema de rastreamento indoor em tempo real para pessoas e ativos industriais, usando beacons e gateways BLE. Alinhado à Indústria 4.0, otimiza recursos, automatiza processos e aumenta eficiência operacional.</p>
+                            <h3 data-i18n="projects.items.simter.title">SIMTER</h3>
+                            <p data-i18n="projects.items.simter.description">Sistema de rastreamento indoor em tempo real para pessoas e ativos industriais, usando beacons e gateways BLE. Alinhado à Indústria 4.0, otimiza recursos, automatiza processos e aumenta eficiência operacional.</p>
                             <div class="project-tech">
                                 <span>BLE</span>
                                 <span>Python</span>
@@ -334,10 +489,10 @@
 
                     <article class="project-card hidden" data-group="2">
                         <div class="project-image">
-                            <img src="assets/img/ProjETE2k22.jpeg" alt="Projeto Perguntrilha" class="project-img">
+                            <img src="assets/img/ProjETE2k22.jpeg" alt="Projeto Perguntrilha" data-i18n-alt="projects.items.perguntrilha.alt" class="project-img">
                             <div class="project-overlay">
                                 <div class="project-links">
-                                    <a href="https://github.com/Kauakim/ProjETE2k22-Perguntrilha" class="project-link" aria-label="Ver código">
+                                    <a href="https://github.com/Kauakim/ProjETE2k22-Perguntrilha" class="project-link" aria-label="Ver código" data-i18n-aria="projects.viewCodeAria">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                                             <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
                                         </svg>
@@ -346,8 +501,8 @@
                             </div>
                         </div>
                         <div class="project-info">
-                            <h3>Perguntrilha</h3>
-                            <p>Jogo educativo que une um labirinto elétrico e um quiz interativo, criado para a ProjETE 2K23. Estimula coordenação, curiosidade e aprendizado infantil por meio de desafios colaborativos e divertidos.</p>
+                            <h3 data-i18n="projects.items.perguntrilha.title">Perguntrilha</h3>
+                            <p data-i18n="projects.items.perguntrilha.description">Jogo educativo que une um labirinto elétrico e um quiz interativo, criado para a ProjETE 2K23. Estimula coordenação, curiosidade e aprendizado infantil por meio de desafios colaborativos e divertidos.</p>
                             <div class="project-tech">
                                 <span>Arduino</span>
                                 <span>C++</span>
@@ -357,10 +512,10 @@
 
                     <article class="project-card hidden" data-group="2">
                         <div class="project-image">
-                            <img src="assets/img/Hackathon.png" alt="Projeto Vibe Beat" class="project-img">
+                            <img src="assets/img/Hackathon.png" alt="Projeto Vibe Beat" data-i18n-alt="projects.items.vibebeat.alt" class="project-img">
                             <div class="project-overlay">
                                 <div class="project-links">
-                                    <a href="https://github.com/Kauakim/HackathonETE2k24-VibeBeat" class="project-link" aria-label="Ver código">
+                                    <a href="https://github.com/Kauakim/HackathonETE2k24-VibeBeat" class="project-link" aria-label="Ver código" data-i18n-aria="projects.viewCodeAria">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                                             <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
                                         </svg>
@@ -369,8 +524,8 @@
                             </div>
                         </div>
                         <div class="project-info">
-                            <h3>Vibe Beat</h3>
-                            <p>Jogo musical criado para o hackathon da ETE FMC, permitindo compor melodias com interface simples, cores e luzes. Une interatividade e psicologia para gerar diversão e experiência criativa única.</p>
+                            <h3 data-i18n="projects.items.vibebeat.title">Vibe Beat</h3>
+                            <p data-i18n="projects.items.vibebeat.description">Jogo musical criado para o hackathon da ETE FMC, permitindo compor melodias com interface simples, cores e luzes. Une interatividade e psicologia para gerar diversão e experiência criativa única.</p>
                             <div class="project-tech">
                                 <span>Arduino</span>
                                 <span>JS</span>
@@ -381,10 +536,10 @@
 
                     <article class="project-card hidden" data-group="2">
                         <div class="project-image">
-                            <img src="assets/img/SimpleGames.jpg" alt="Projeto Simple Games" class="project-img">
+                            <img src="assets/img/SimpleGames.jpg" alt="Projeto Simple Games" data-i18n-alt="projects.items.simplegames.alt" class="project-img">
                             <div class="project-overlay">
                                 <div class="project-links">
-                                    <a href="https://github.com/Kauakim/SimpleGames" class="project-link" aria-label="Ver código">
+                                    <a href="https://github.com/Kauakim/SimpleGames" class="project-link" aria-label="Ver código" data-i18n-aria="projects.viewCodeAria">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                                             <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
                                         </svg>
@@ -393,8 +548,8 @@
                             </div>
                         </div>
                         <div class="project-info">
-                            <h3>Simple Games</h3>
-                            <p>Coleção de jogos feita para aprender programação com PyGame e desenvolvimento web, incluindo Flappy Bird, Snake e Jogo da Velha, com planos de integrar redes neurais nos jogos.</p>
+                            <h3 data-i18n="projects.items.simplegames.title">Simple Games</h3>
+                            <p data-i18n="projects.items.simplegames.description">Coleção de jogos feita para aprender programação com PyGame e desenvolvimento web, incluindo Flappy Bird, Snake e Jogo da Velha, com planos de integrar redes neurais nos jogos.</p>
                             <div class="project-tech">
                                 <span>Python</span>
                                 <span>TensorFlow</span>
@@ -405,7 +560,7 @@
 
                 <div class="projects-cta">
                     <button id="loadMoreBtn" class="btn btn-secondary">
-                        Ver mais projetos
+                        <span data-i18n="projects.loadMore">Ver mais projetos</span>
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M5 12h14M12 5l7 7-7 7"/>
                         </svg>
@@ -416,56 +571,56 @@
 
         <section id="skills" class="skills">
             <div class="container">
-                <h2 class="section-title">Minhas <span>Habilidades</span></h2>
-                <p class="section-subtitle">Soft skills que me destacam como profissional</p>
+                <h2 class="section-title"><span class="title-prefix" data-i18n="skills.titlePrefix">Minhas </span><span data-i18n="skills.titleHighlight">Habilidades</span></h2>
+                <p class="section-subtitle" data-i18n="skills.subtitle">Soft skills que me destacam como profissional</p>
                 
                 <div class="skills-grid">
                     <div class="skill-card">
                         <div class="skill-icon">
                             <i class="fas fa-tasks"></i>
                         </div>
-                        <h3>Organização</h3>
-                        <p>Mantenho todos os meus projetos claros e estruturados, garantindo qualidade em cada etapa do desenvolvimento.</p>
+                        <h3 data-i18n="skills.items.organization.title">Organização</h3>
+                        <p data-i18n="skills.items.organization.description">Mantenho todos os meus projetos claros e estruturados, garantindo qualidade em cada etapa do desenvolvimento.</p>
                     </div>
 
                     <div class="skill-card">
                         <div class="skill-icon">
                             <i class="fas fa-crown"></i>
                         </div>
-                        <h3>Liderança</h3>
-                        <p>Dirijo minhas equipes com visão estratégica, motivando e orientando meus parceiros para alcançarmos nossos objetivos com perfeição.</p>
+                        <h3 data-i18n="skills.items.leadership.title">Liderança</h3>
+                        <p data-i18n="skills.items.leadership.description">Dirijo minhas equipes com visão estratégica, motivando e orientando meus parceiros para alcançarmos nossos objetivos com perfeição.</p>
                     </div>
 
                     <div class="skill-card">
                         <div class="skill-icon">
                             <i class="fas fa-people-group"></i>
                         </div>
-                        <h3>Trabalho em Equipe</h3>
-                        <p>Colaboro efetivamente nos grupos em que participo, compartilhando conhecimento e contribuindo para o sucesso coletivo.</p>
+                        <h3 data-i18n="skills.items.teamwork.title">Trabalho em Equipe</h3>
+                        <p data-i18n="skills.items.teamwork.description">Colaboro efetivamente nos grupos em que participo, compartilhando conhecimento e contribuindo para o sucesso coletivo.</p>
                     </div>
                     
                     <div class="skill-card">
                         <div class="skill-icon">
                             <i class="fas fa-clock"></i>
                         </div>
-                        <h3>Gestão de Tempo</h3>
-                        <p>Planejo minhas tarefas com eficiência e dedicação, entregando resultados dentro dos prazos sem comprometer a qualidade.</p>
+                        <h3 data-i18n="skills.items.timeManagement.title">Gestão de Tempo</h3>
+                        <p data-i18n="skills.items.timeManagement.description">Planejo minhas tarefas com eficiência e dedicação, entregando resultados dentro dos prazos sem comprometer a qualidade.</p>
                     </div>
 
                     <div class="skill-card">
                         <div class="skill-icon">
                             <i class="fas fa-lightbulb"></i>
                         </div>
-                        <h3>Resolução de Problemas</h3>
-                        <p>Analiso cada desafio com criatividade e estratégia, encontrando as melhores soluções possíveis para lidar com os obstáculos técnicos de forma inovadora e eficaz.</p>
+                        <h3 data-i18n="skills.items.problemSolving.title">Resolução de Problemas</h3>
+                        <p data-i18n="skills.items.problemSolving.description">Analiso cada desafio com criatividade e estratégia, encontrando as melhores soluções possíveis para lidar com os obstáculos técnicos de forma inovadora e eficaz.</p>
                     </div>
 
                     <div class="skill-card">
                         <div class="skill-icon">
                             <i class="fas fa-comments"></i>
                         </div>
-                        <h3>Comunicação</h3>
-                        <p>Transmito minhas ideias com clareza, facilitando o entendimento e o alinhamento entre minhas equipes e nossos parceiros.</p>
+                        <h3 data-i18n="skills.items.communication.title">Comunicação</h3>
+                        <p data-i18n="skills.items.communication.description">Transmito minhas ideias com clareza, facilitando o entendimento e o alinhamento entre minhas equipes e nossos parceiros.</p>
                     </div>
                 </div>
             </div>
@@ -478,10 +633,10 @@
             <div class="footer-content">
                 <div class="footer-logo">
                     <a href="#home"><span>Kauã Ribeiro</span></a>
-                    <p>Desenvolvedor FullStack e Técnico em Telecomunicações, apaixonado por tecnologia e pela criação de soluções inovadoras.</p>
+                    <p data-i18n="footer.description">Desenvolvedor FullStack e Técnico em Telecomunicações, apaixonado por tecnologia e pela criação de soluções inovadoras.</p>
                 </div>
                 <div class="footer-social">
-                    <h4>Redes Sociais</h4>
+                    <h4 data-i18n="footer.socialTitle">Redes Sociais</h4>
                     <div class="social-icons">
                         <a href="https://github.com/Kauakim" target="_blank" aria-label="GitHub">
                             <i class="fab fa-github"></i>
@@ -499,17 +654,22 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; All Rights Reserved - Kauã Ribeiro</p>
+                <p data-i18n="footer.copyright">&copy; All Rights Reserved - Kauã Ribeiro</p>
             </div>
         </div>
     </footer>
 
-    <button class="back-to-top" id="backToTop" aria-label="Voltar ao topo">
+    <button class="back-to-top" id="backToTop" aria-label="Voltar ao topo" data-i18n-aria="backToTopAria">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/>
         </svg>
     </button>
 
+    <script src="./locales/pt.js"></script>
+    <script src="./locales/en.js"></script>
+    <script src="./locales/fr.js"></script>
+    <script src="./locales/de.js"></script>
+    <script src="./locales/es.js"></script>
     <script src="./main.js"></script>
 </body>
 </html>

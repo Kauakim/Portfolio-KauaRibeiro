@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Redirecionando...</title>
+    <script>
+        try {
+            sessionStorage.setItem('portfolio-redirect-lang', 'pt');
+        } catch (e) {}
+        window.location.replace('../' + (window.location.hash || ''));
+    </script>
+    <meta http-equiv="refresh" content="0; url=../?lang=pt">
+</head>
+<body></body>
+</html>
