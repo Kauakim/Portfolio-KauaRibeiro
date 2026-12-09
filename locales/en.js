@@ -54,20 +54,26 @@ window.PORTFOLIO_TRANSLATIONS.en = {
         titleHighlight: 'Timeline',
         experienceTitle: 'Experience',
         educationTitle: 'Education',
-        experience: [
-            {
+        experience: {
+            research5g6g: {
+                date: 'Mar. 2026 - Present',
+                role: 'Researcher in 5G and 6G Networks',
+                org: 'xGMobile, INATEL - Santa Rita do Sapucaí, MG, Brazil',
+                description: 'I work as a researcher in 5G and 6G networks, proposing new grant-free and energy-harvesting access techniques for battery-free Ambient IoT devices through simulations in Python/MATLAB.'
+            },
+            monitor: {
                 date: '2025 - Present',
                 role: 'Teaching Assistant',
                 org: 'INATEL - National Institute of Telecommunications',
                 description: 'I work as a teaching assistant at the National Institute of Telecommunications (INATEL) for Algorithms and Data Structures I & II, Applied Mathematics for Engineering, and the Virtual Learning Environment, supporting both in-person and remote activities.'
             },
-            {
+            devsw: {
                 date: '2024 - Present',
                 role: 'Junior Developer',
                 org: 'DevSw Tech Solutions Ltd',
                 description: 'Starting as an intern and growing into a junior developer, I build systems using C, Flutter, Node.js, and embedded platforms (STM32/ESP32). I apply practices such as TDD, SOLID, automated testing, documentation, HTTPS API development, RS232/RS485, and AWS on production projects.'
             }
-        ],
+        },
         education: [
             {
                 date: '2025 - Present',

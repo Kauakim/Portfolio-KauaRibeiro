@@ -41,6 +41,12 @@
     --border-divider: #1a1a2e;
     --timeline-line-color: #1a1a2e;
     --flag-border: rgba(255, 255, 255, 0.18);
+    --holo-sheen-primary: rgba(139, 92, 246, 0.28);
+    --holo-sheen-secondary: rgba(6, 182, 212, 0.22);
+    --holo-sheen-highlight: rgba(255, 255, 255, 0.16);
+    --holo-border-hover: rgba(167, 139, 250, 0.45);
+    --holo-rainbow-gradient: conic-gradient(from 0deg at var(--holo-px, 50%) var(--holo-py, 50%), #ff4d6d, #ff9e4d, #ffe14d, #4dff9a, #38bdf8, #8b5cf6, #ec4899, #ff4d6d);
+    --holo-mask-fill: #000000;
 
     /* Gradientes */
     --gradient-primary: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
@@ -104,6 +110,10 @@
     --border-divider: #e2e8f0;
     --timeline-line-color: #cbd5e1;
     --flag-border: rgba(15, 23, 42, 0.15);
+    --holo-sheen-primary: rgba(124, 58, 237, 0.18);
+    --holo-sheen-secondary: rgba(8, 145, 178, 0.16);
+    --holo-sheen-highlight: rgba(255, 255, 255, 0.55);
+    --holo-border-hover: rgba(124, 58, 237, 0.42);
 
     /* Sombras e brilhos */
     --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
@@ -926,10 +936,13 @@ section {
     flex-wrap: wrap;
     justify-content: center;
     gap: 25px;
+    max-width: 780px;
+    margin: 0 auto;
 }
 
 .tech-item {
     position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -952,6 +965,7 @@ section {
     background: var(--bg-card-hover);
     transform: translateY(-10px);
     box-shadow: var(--shadow-lg);
+    z-index: 20;
 }
 
 .tech-item::after {
@@ -969,6 +983,8 @@ section {
     white-space: nowrap;
     opacity: 0;
     visibility: hidden;
+    pointer-events: none;
+    z-index: 30;
     transition: var(--transition);
 }
 
@@ -1135,6 +1151,125 @@ section {
 
 .project-card.slide-up:nth-child(3) {
     animation-delay: 0.3s;
+}
+
+/* ==================== 3D Holographic Cards (vgpu) ==================== */
+.project-card.holo-card,
+.skill-card.holo-card {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    overflow: visible;
+    perspective: 1100px;
+    display: flex;
+}
+
+.project-card.holo-card.hidden {
+    display: none;
+}
+
+.project-card.holo-card:hover,
+.skill-card.holo-card:hover {
+    box-shadow: none;
+}
+
+.skill-card.holo-card::before {
+    display: none;
+}
+
+.holo-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transform-style: preserve-3d;
+    transform: rotateX(var(--holo-rx, 0deg)) rotateY(var(--holo-ry, 0deg)) translateZ(var(--holo-tz, 0px));
+    transition: box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+    will-change: transform;
+}
+
+.skill-card.holo-card .holo-stage {
+    padding: 35px;
+    align-items: center;
+    text-align: center;
+}
+
+.holo-card:hover .holo-stage {
+    border-color: transparent;
+    box-shadow: var(--shadow-lg), var(--shadow-glow);
+}
+
+.project-card.holo-card .project-image,
+.project-card.holo-card .project-info,
+.skill-card.holo-card .skill-icon,
+.skill-card.holo-card h3,
+.skill-card.holo-card p {
+    position: relative;
+    z-index: 2;
+}
+
+.project-card.holo-card .project-overlay {
+    z-index: 4;
+}
+
+.holo-canvas,
+.holo-sheen-fallback,
+.holo-border-fallback {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    border-radius: inherit;
+    z-index: 3;
+}
+
+.holo-border-fallback {
+    padding: 2px;
+    background: var(--holo-rainbow-gradient);
+    opacity: calc(var(--holo-hover, 0) * 0.82);
+    -webkit-mask: linear-gradient(var(--holo-mask-fill) 0 0) content-box, linear-gradient(var(--holo-mask-fill) 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(var(--holo-mask-fill) 0 0) content-box, linear-gradient(var(--holo-mask-fill) 0 0);
+    mask-composite: exclude;
+    transition: opacity 0.25s ease;
+}
+
+.holo-sheen-fallback {
+    opacity: calc(var(--holo-hover, 0) * 0.56);
+    background:
+        radial-gradient(
+            circle at var(--holo-px, 50%) var(--holo-py, 50%),
+            var(--holo-sheen-highlight) 0%,
+            var(--holo-sheen-primary) 24%,
+            var(--holo-sheen-secondary) 48%,
+            transparent 72%
+        );
+    transition: opacity 0.25s ease;
+}
+
+.project-card.holo-card .holo-border-fallback {
+    opacity: calc(var(--holo-hover, 0) * 0.65);
+}
+
+.project-card.holo-card .holo-sheen-fallback {
+    opacity: calc(var(--holo-hover, 0) * 0.42);
+}
+
+body.holo-webgpu-active .holo-sheen-fallback,
+body.holo-webgpu-active .holo-border-fallback {
+    display: none;
+}
+
+body:not(.holo-webgpu-active) .holo-canvas {
+    display: none;
 }
 
 /* ==================== Skills Section ==================== */
@@ -1642,156 +1777,7 @@ section {
         transform: translateX(0);
     }
 
-    .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.lang-switcher {
-    position: relative;
-}
-
-.lang-toggle-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 42px;
-    padding: 0 12px;
-    border-radius: 50px;
-    background: var(--bg-card);
-    color: var(--text-primary);
-    border: 1px solid var(--border-subtle);
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 0.85rem;
-    font-weight: 600;
-    transition: var(--transition);
-    box-shadow: var(--shadow-sm);
-}
-
-.lang-toggle-btn:hover,
-.lang-switcher.open .lang-toggle-btn {
-    border-color: var(--primary-color);
-    box-shadow: var(--shadow-glow);
-}
-
-.lang-current-flag {
-    display: inline-flex;
-    align-items: center;
-}
-
-.flag-svg {
-    display: block;
-    border-radius: 3px;
-    flex-shrink: 0;
-    box-shadow: 0 0 0 1px var(--flag-border);
-}
-
-.lang-chevron {
-    transition: transform 0.25s ease;
-    color: var(--text-secondary);
-}
-
-.lang-switcher.open .lang-chevron {
-    transform: rotate(180deg);
-}
-
-.lang-dropdown {
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    min-width: 175px;
-    padding: 8px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--border-radius);
-    box-shadow: var(--shadow-lg);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-8px);
-    transition: var(--transition);
-    z-index: 1001;
-}
-
-.lang-switcher.open .lang-dropdown {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
-
-.lang-option {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--text-secondary);
-    font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    text-align: left;
-    transition: var(--transition);
-}
-
-.lang-option:hover {
-    background: var(--bg-card-hover);
-    color: var(--text-primary);
-}
-
-.lang-option.active {
-    background: var(--social-hover-bg);
-    color: var(--primary-light);
-    font-weight: 600;
-}
-
-.lang-tag {
-    margin-left: auto;
-    font-size: 0.72rem;
-    font-weight: 700;
-    opacity: 0.8;
-}
-
-.theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: var(--bg-card);
-    color: var(--text-primary);
-    border: 1px solid var(--border-subtle);
-    cursor: pointer;
-    transition: var(--transition);
-    box-shadow: var(--shadow-sm);
-}
-
-.theme-toggle:hover {
-    background: var(--gradient-primary);
-    color: var(--text-on-primary);
-    border-color: transparent;
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-glow);
-}
-
-.theme-toggle .icon-moon {
-    display: none;
-}
-
-[data-theme="light"] .theme-toggle .icon-sun {
-    display: none;
-}
-
-[data-theme="light"] .theme-toggle .icon-moon {
-    display: block;
-}
-
-.mobile-menu-btn {
+    .mobile-menu-btn {
         display: flex;
     }
 
@@ -1875,6 +1861,19 @@ section {
     }
 }
 
+@media (max-width: 820px) {
+    .tech-grid {
+        max-width: 560px;
+    }
+}
+
+@media (max-width: 580px) {
+    .tech-grid {
+        max-width: 100%;
+        gap: 20px;
+    }
+}
+
 @media (max-width: 480px) {
     .hero-title {
         font-size: 2rem;
@@ -1891,6 +1890,10 @@ section {
 
     .section-title {
         font-size: 1.8rem;
+    }
+
+    .tech-grid {
+        gap: 12px;
     }
 
     .tech-item {

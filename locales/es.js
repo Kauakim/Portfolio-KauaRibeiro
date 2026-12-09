@@ -54,20 +54,26 @@ window.PORTFOLIO_TRANSLATIONS.es = {
         titleHighlight: 'Trayectoria',
         experienceTitle: 'Experiencia',
         educationTitle: 'Educación',
-        experience: [
-            {
+        experience: {
+            research5g6g: {
+                date: 'Mar. 2026 - Presente',
+                role: 'Investigador en Redes 5G y 6G',
+                org: 'xGMobile, INATEL - Santa Rita do Sapucaí, MG, Brasil',
+                description: 'Trabajo como investigador en redes 5G y 6G, proponiendo nuevas técnicas de acceso grant-free y energy-harvesting para dispositivos Ambient IoT sin batería a partir de simulaciones en Python/MATLAB.'
+            },
+            monitor: {
                 date: '2025 - Presente',
                 role: 'Monitor Académico',
                 org: 'INATEL - Instituto Nacional de Telecomunicaciones',
                 description: 'Me desempeño como monitor en el Instituto Nacional de Telecomunicaciones (INATEL) en las asignaturas de Algoritmos y Estructuras de Datos I y II, Matemática Aplicada a la Ingeniería y en el Entorno Virtual de Aprendizaje, tanto en actividades presenciales como remotas.'
             },
-            {
+            devsw: {
                 date: '2024 - Presente',
                 role: 'Desarrollador Junior',
                 org: 'DevSw Tech Solutions Ltd',
                 description: 'Comenzando como pasante y evolucionando a desarrollador junior, trabajo en sistemas en C, Flutter, Node.js y embebidos (STM32/ESP32). Aplico conceptos como TDD, SOLID, pruebas automatizadas, documentación, creación de APIs HTTPS, RS232/RS485 y AWS en proyectos reales.'
             }
-        ],
+        },
         education: [
             {
                 date: '2025 - Presente',

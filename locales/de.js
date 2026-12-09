@@ -54,20 +54,26 @@ window.PORTFOLIO_TRANSLATIONS.de = {
         titleHighlight: 'Werdegang',
         experienceTitle: 'Berufserfahrung',
         educationTitle: 'Ausbildung',
-        experience: [
-            {
+        experience: {
+            research5g6g: {
+                date: 'März 2026 - Heute',
+                role: 'Forscher für 5G- und 6G-Netze',
+                org: 'xGMobile, INATEL - Santa Rita do Sapucaí, MG, Brasilien',
+                description: 'Ich arbeite als Forscher im Bereich 5G- und 6G-Netze und entwickle neue Grant-free- und Energy-Harvesting-Zugriffsverfahren für batterielose Ambient-IoT-Geräte auf Basis von Simulationen in Python/MATLAB.'
+            },
+            monitor: {
                 date: '2025 - Heute',
                 role: 'Tutor',
                 org: 'INATEL - Nationales Institut für Telekommunikation',
                 description: 'Ich arbeite als Tutor am Nationalen Institut für Telekommunikation (INATEL) in den Fächern Algorithmen und Datenstrukturen I & II, Angewandte Mathematik für Ingenieure sowie in der virtuellen Lernumgebung – sowohl in Präsenz als auch remote.'
             },
-            {
+            devsw: {
                 date: '2024 - Heute',
                 role: 'Junior-Entwickler',
                 org: 'DevSw Tech Solutions Ltd',
                 description: 'Nach meinem Einstieg als Praktikant und der Weiterentwicklung zum Junior-Entwickler arbeite ich an Systemen in C, Flutter, Node.js sowie Embedded-Plattformen (STM32/ESP32). Dabei setze ich in realen Projekten auf Konzepte wie TDD, SOLID, automatisierte Tests, Dokumentation, HTTPS-APIs, RS232/RS485 und AWS.'
             }
-        ],
+        },
         education: [
             {
                 date: '2025 - Heute',
